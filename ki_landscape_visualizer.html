@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ki · Landscape System</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@500&display=swap');
+  :root{--bg:#f7f6f2;--panel:#fbfaf7;--sub:#f1f0ea;--hair:#e4e1d7;--hair-2:#eeece4;
+    --ink:#0a0908;--ink-2:#565553;--ink-3:#9a978e;--gold:#b88a59;--gold-2:#f4ead9;--black:#0d0d0d;--cola:#c0434a;}
+  *{box-sizing:border-box;margin:0;padding:0}html,body{height:100%}
+  body{font-family:'Schibsted Grotesk',system-ui,sans-serif;background:var(--bg);color:var(--ink);
+    display:grid;grid-template-columns:380px 1fr;height:100vh;overflow:hidden;-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+  .panel{background:var(--panel);border-right:1px solid var(--hair);overflow-y:auto;display:flex;flex-direction:column}
+  .panel::-webkit-scrollbar{width:9px}.panel::-webkit-scrollbar-thumb{background:var(--hair);border:3px solid var(--panel)}
+  .masthead{padding:20px 24px 15px;border-bottom:1px solid var(--hair)}
+  .masthead .row{display:flex;align-items:center;gap:12px}
+  .kimark{width:30px;height:30px;background:var(--black);display:flex;align-items:center;justify-content:center;flex-shrink:0;position:relative}
+  .kimark b{color:#fff;font-weight:800;font-size:13px}.kimark i{position:absolute;top:2px;right:3px;color:var(--cola);font-family:'Noto Sans JP';font-size:7px;font-style:normal}
+  .masthead h1{font-size:13px;font-weight:800;text-transform:uppercase}
+  .masthead .sub{font-size:11px;color:var(--ink-2);margin-top:8px;line-height:1.5}
+  .sect{border-bottom:1px solid var(--hair);padding:17px 24px 19px}
+  .eyebrow{font-family:'Noto Sans JP';font-size:10px;color:var(--gold);letter-spacing:.1em;font-weight:500;margin-bottom:3px}
+  .sect-h{font-size:12px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;margin-bottom:14px;display:flex;gap:8px;align-items:center}
+  .sect-h .num{font-size:9px;color:var(--ink-3);font-weight:600}
+  .subl{font-size:9px;color:var(--ink-3);letter-spacing:.07em;text-transform:uppercase;margin-bottom:7px;font-weight:600}
+  .adv-head{display:flex;justify-content:space-between;align-items:center;cursor:pointer;user-select:none}
+  .advtitle{font-size:12px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;display:flex;gap:8px;align-items:center}
+  .advtitle .num{font-size:9px;color:var(--ink-3);font-weight:600}
+  .adv-head .chev{color:var(--ink-3);font-size:11px;transition:transform .18s}
+  .adv-head.open .chev{transform:rotate(90deg)}
+  .pills{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:14px}
+  .pills button{background:var(--bg);border:1px solid var(--hair);color:var(--ink-2);font-family:inherit;font-size:9.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;padding:7px 9px;cursor:pointer;transition:.13s}
+  .pills button:hover{border-color:var(--ink-3)}.pills button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .mapwrap{position:relative;margin-bottom:8px}
+  #compmap,#hzn{width:100%;display:block;border:1px solid var(--hair);background:#fff;touch-action:none}
+  #compmap{cursor:crosshair}#hzn{cursor:ns-resize}
+  .maptools{display:flex;gap:5px;margin-bottom:8px;align-items:center}
+  .maptools button{flex:0 0 auto;background:var(--bg);border:1px solid var(--hair);color:var(--ink-2);font-family:inherit;font-size:9.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;padding:6px 10px;cursor:pointer}
+  .maptools button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .maptools .bsz{flex:1;display:flex;align-items:center;gap:7px}
+  .maphint{font-size:8.5px;color:var(--ink-3);letter-spacing:.05em;text-transform:uppercase;margin:2px 0 12px;text-align:center}
+  /* biome list — unified selection */
+  .blist{display:flex;flex-direction:column;gap:6px;margin-bottom:6px}
+  .brow{display:flex;align-items:center;gap:9px;border:1px solid var(--hair);background:var(--bg);padding:7px 9px;cursor:pointer;transition:.12s;position:relative}
+  .brow:hover{border-color:var(--ink-3)}
+  .brow.sel{border-color:var(--gold);background:var(--gold-2)}
+  .brow .badge{width:22px;height:22px;flex-shrink:0;border:1px solid var(--ink-3);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--ink-2);border-radius:50%}
+  .brow.sel .badge{background:var(--gold);border-color:var(--gold);color:#fff}
+  .brow .bname{flex:1;font-size:11.5px;font-weight:600;color:var(--ink)}
+  .brow .badge.base{background:var(--ink);border-color:var(--ink);color:transparent;position:relative}
+  .brow .badge.base::after{content:"";position:absolute;width:8px;height:8px;background:#fff}
+  .brow.sel .badge.base{background:var(--gold);border-color:var(--gold)}
+  .brow .sw.pick{cursor:pointer}.brow .sw.pick:hover{outline:1px solid var(--gold);outline-offset:1px}
+  .bpick{position:fixed;z-index:50;background:#fff;border:1px solid var(--hair);box-shadow:0 18px 44px -18px rgba(20,16,10,.45);padding:5px;min-width:212px}
+  .bp-row{display:flex;align-items:center;gap:10px;padding:8px 9px;cursor:pointer}
+  .bp-row:hover{background:var(--sub)}.bp-row.cur{background:var(--gold-2)}
+  .bp-row .sw{width:40px;height:20px;border:1px solid var(--hair);display:flex;flex-shrink:0}.bp-row .sw span{flex:1}
+  .bp-row span.nm{flex:1;font-size:12px;font-weight:600;color:var(--ink)}
+  .bp-row .ck{color:var(--gold);font-size:11px;font-weight:700}
+  .brow .sw{width:42px;height:22px;border:1px solid var(--hair);display:flex;flex-shrink:0}.brow .sw span{flex:1}
+  .brow .tag{position:absolute;right:8px;top:-8px;background:var(--gold);color:#fff;font-size:7.5px;font-weight:700;letter-spacing:.08em;padding:2px 6px;text-transform:uppercase}
+  .brow .rm{flex-shrink:0;color:var(--ink-3);font-size:14px;line-height:1;padding:0 2px;cursor:pointer}
+  .brow .rm:hover{color:var(--cola)}
+  .addrow{border:1px dashed var(--hair);background:none;color:var(--ink-3);font-family:inherit;font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:8px;cursor:pointer;width:100%;margin-top:2px}
+  .addrow:hover{border-color:var(--gold);color:var(--gold)}
+  .ctrl{margin-bottom:13px}.ctrl:last-child{margin-bottom:0}
+  .ctrl .lr{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}
+  .ctrl label{font-size:11px;font-weight:500}.ctrl .val{font-size:10.5px;color:var(--gold);font-weight:700}
+  .ctrl .ends{display:flex;justify-content:space-between;font-size:8px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3);margin-top:1px}
+  input[type=range]{-webkit-appearance:none;width:100%;height:1px;background:var(--hair);outline:none;cursor:pointer;margin:8px 0 2px}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2px var(--panel);transition:.12s}
+  input[type=range]::-webkit-slider-thumb:hover{background:var(--gold);transform:scale(1.12)}
+  input.bip::-webkit-slider-thumb{background:var(--gold)}
+  input.sm{margin:0}
+  .edithead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding:8px 11px;background:var(--sub);border-left:2px solid var(--gold)}
+  .edithead .t{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em}.edithead .t b{color:var(--gold)}
+  .edithead button{background:none;border:none;color:var(--ink-3);font-family:inherit;font-size:9px;text-transform:uppercase;letter-spacing:.05em;cursor:pointer;font-weight:600}
+  .edithead button:hover{color:var(--cola)}
+  .note{font-size:9.5px;color:var(--ink-3);line-height:1.5;margin-bottom:12px}
+  .grp{border-top:1px solid var(--hair-2);padding-top:13px;margin-top:13px}
+  .seedrow{display:flex;gap:8px}
+  .seedrow input[type=number]{flex:1;font-family:inherit;font-size:13px;font-weight:700;background:var(--bg);border:1px solid var(--hair);color:var(--ink);padding:0 11px;outline:none}
+  .seedrow input[type=number]:focus{border-color:var(--gold)}
+  button.act{font-family:inherit;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;cursor:pointer;border:1px solid var(--hair);background:var(--bg);color:var(--ink);padding:11px;transition:.13s}
+  button.act:hover{border-color:var(--ink)}button.primary{background:var(--black);color:#fff;border-color:var(--black)}button.primary:hover{background:#000}
+  button.act.armed{background:var(--gold);border-color:var(--gold);color:#fff}
+  .exportgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .studiobar{display:flex;gap:6px;align-items:stretch;margin:0 0 18px}
+  .studiobar .reroll-big{flex:1;font-weight:600;letter-spacing:.04em}
+  .studiobar #seed{width:74px;text-align:center}
+  .studiobar .act{padding:7px 10px}
+  .toggle{display:flex;border:1px solid var(--hair);background:var(--bg)}
+  .toggle button{flex:1;font-family:inherit;font-size:9.5px;letter-spacing:.07em;text-transform:uppercase;border:none;background:transparent;color:var(--ink-3);padding:8px;cursor:pointer;border-right:1px solid var(--hair);font-weight:600}
+  .toggle button:last-child{border-right:none}.toggle button.on{background:var(--ink);color:#fff}
+  .foot{margin-top:auto;padding:14px 24px;border-top:1px solid var(--hair);font-size:9px;color:var(--ink-3);line-height:1.65}.foot b{color:var(--ink-2)}
+  .stage{position:relative;display:flex;align-items:center;justify-content:center;padding:42px;background:var(--bg)}
+  .stage::before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--hair-2) 1px,transparent 1px),linear-gradient(90deg,var(--hair-2) 1px,transparent 1px);background-size:46px 46px;mask:radial-gradient(75% 75% at 50% 50%,#000,transparent);opacity:.6;pointer-events:none}
+  .frame{position:relative;width:100%;max-width:1200px;border:1px solid var(--hair);box-shadow:0 24px 60px -28px rgba(20,16,10,.3)}
+  canvas#cv{display:block;width:100%;height:auto;background:#fff}
+  canvas#cv.sunarm{cursor:crosshair}
+  .meta{position:absolute;left:2px;bottom:-27px;width:100%;display:flex;justify-content:space-between;font-size:10px;color:var(--ink-3);letter-spacing:.12em;text-transform:uppercase}
+  .meta .r{color:var(--gold)}
+  .ar-tabs{position:absolute;right:42px;top:42px;z-index:5;width:184px}
+  /* FLAVOR TABS — Global | flavors | + : scope selector governing every section below */
+  .ftabs{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 5px}
+  .ftab{display:inline-flex;align-items:center;gap:6px;padding:7px 9px;border:1px solid var(--hair);border-radius:8px;background:var(--bg);color:var(--ink-2);font-family:inherit;font-size:10.5px;font-weight:600;letter-spacing:.05em;cursor:pointer;line-height:1;transition:.12s}
+  .ftab:hover{border-color:var(--ink-3)}
+  .ftab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .ftab.glob{text-transform:uppercase;letter-spacing:.11em}
+  .ftab.add{font-weight:700;color:var(--gold);border-style:dashed;padding:7px 12px}
+  .ftab.add:hover{border-color:var(--gold);background:var(--gold-2)}
+  .ftab .dot{display:inline-flex;width:22px;height:11px;border-radius:3px;overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.14)}
+  .ftab .dot i{flex:1;display:block}
+  .ftab .x{margin-left:1px;opacity:.5;font-size:13px;line-height:.8;font-weight:700}
+  .ftab .x:hover{opacity:1;color:var(--cola)}
+  .ftab.on .x{color:#fff;opacity:.75}
+  .ftabhint{font-size:10px;color:var(--ink-3);letter-spacing:.02em;margin:0 0 2px;min-height:13px;line-height:1.3}
+  /* SCENE tab marker — first tab is the base flavor = the foundation */
+  .ftab.scene{border-color:var(--ink-3)}
+  .ftab.scene .scenetag{font-size:7.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-right:1px}
+  .ftab.scene.on{border-color:var(--ink)}.ftab.scene.on .scenetag{color:#fff;opacity:.85}
+  /* keyboard hints near the paint map */
+  .keyhint{font-size:8px;color:var(--ink-3);letter-spacing:.04em;text-transform:uppercase;margin:0 0 12px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;align-items:center}
+  .keyhint kbd{font-family:inherit;font-weight:700;color:var(--ink-2);background:var(--bg);border:1px solid var(--hair);border-bottom-width:2px;border-radius:3px;padding:1px 5px;font-size:8px}
+  /* EFFECTS — render-order stack + per-flavor effect row (enable toggle + signed Δ + scene ref) */
+  .efxhdr{font-size:9px;color:var(--ink-3);letter-spacing:.09em;text-transform:uppercase;font-weight:700;margin:4px 0 11px;display:flex;align-items:center;gap:8px}
+  .efxhdr::after{content:"";flex:1;height:1px;background:var(--hair-2)}
+  .efxstep{font-size:9px;color:var(--ink-3);font-weight:600}
+  .efx{margin-bottom:13px}
+  .efx .top{display:flex;align-items:center;gap:8px;margin-bottom:3px}
+  .efx .top label{font-size:11px;font-weight:500;flex:1}
+  .efx .val{font-size:10.5px;color:var(--gold);font-weight:700}
+  .efxtog{flex-shrink:0;font-size:7.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;border:1px solid var(--hair);background:var(--bg);color:var(--ink-3);padding:3px 8px;cursor:pointer;border-radius:10px;transition:.12s;min-width:34px;text-align:center}
+  .efxtog:hover{border-color:var(--ink-3)}
+  .efxtog.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .efx.off{opacity:.5}.efx.off input[type=range]{pointer-events:none}
+  .efx .ends{display:flex;justify-content:space-between;font-size:8px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3);margin-top:1px}
+  .efx .ref{font-size:8.5px;color:var(--ink-3);letter-spacing:.02em;margin-top:3px}
+  .efx .ref b{color:var(--ink-2);font-weight:600}
+  /* live brush legend (keyboard-first; chips also clickable) */
+  .keyhint .kc{display:inline-flex;align-items:center;gap:4px;cursor:pointer;color:var(--ink-3);user-select:none}
+  .keyhint .kc:hover{color:var(--ink-2)}
+  .keyhint .kc.act{color:var(--ink)}
+  .keyhint .kc.act>kbd,.keyhint kbd.act{background:var(--ink);color:#fff;border-color:var(--ink)}
+</style>
+</head>
+<body>
+<aside class="panel">
+  <div class="masthead"><div class="row"><span class="kimark"><b>KI</b><i>気</i></span><h1>Landscape System</h1></div></div>
+
+  <!-- STUDIO BAR — reroll first so the breadth of the system reads immediately -->
+  <div class="studiobar">
+    <button class="act reroll-big" id="reroll">⟳ Reroll</button>
+    <input type="number" id="seed" value="2471" min="0" max="999999" title="Seed">
+    <button class="act" id="exPng" title="Export PNG @2×">PNG</button>
+    <button class="act" id="exSvg" title="Export SVG base">SVG</button>
+  </div>
+
+  <!-- FLAVOR TABS — pick what you're editing: Global baseline, a flavor world, or add one -->
+  <div class="ftabs" id="flavortabs"></div>
+  <div class="ftabhint" id="ftabhint"></div>
+
+  <!-- 01 COMPOSITION -->
+  <div class="sect">
+    <div class="eyebrow">構成</div><div class="sect-h"><span class="num">01</span> Composition</div>
+    <div class="subl">Scene archetype</div><div class="pills" id="archs"></div>
+    <div class="subl">Paint where each flavor lives</div>
+    <div class="mapwrap"><canvas id="compmap"></canvas></div>
+    <div class="maphint" id="maphint">back ▲ &nbsp;·&nbsp; front ▼ &nbsp;·&nbsp; select a flavor tab to paint where it lives</div>
+    <div class="keyhint" id="keylegend"></div>
+    <div class="ctrl" id="featherRow" style="display:none;margin:12px 0 2px"><div class="lr"><label>Painted edge softness</label><span class="val" id="v-feather">0.25</span></div><input type="range" id="feather" min="0" max="1" value="0.25" step="0.01"><div class="ends"><span>crisp edge</span><span>soft</span></div></div>
+  </div>
+
+  <!-- 02 HORIZON -->
+  <div class="sect">
+    <div class="eyebrow">地平線</div><div class="sect-h"><span class="num">02</span> Horizon</div>
+    <div class="subl">Sky tone</div><div class="pills" id="skyPills"></div>
+    <div class="mapwrap"><canvas id="hzn"></canvas></div>
+    <div class="maphint">drag the line to pull the horizon across the width</div>
+    <div class="ctrl"><div class="lr"><label>Ruggedness</label><span class="val" id="v-rug">0.32</span></div><input type="range" id="rug" min="0" max="1" value="0.32" step="0.01"><div class="ends"><span>calm swell</span><span>choppy</span></div></div>
+    <div class="ctrl"><div class="lr"><label>Reset horizon</label><button class="act" id="hznReset" style="padding:6px 10px">Flat</button></div></div>
+  </div>
+
+  <!-- 03 TERRAIN -->
+  <div class="sect">
+    <div class="eyebrow">起伏</div><div class="sect-h"><span class="num">03</span> Form</div>
+    <div id="terrainBody"></div>
+  </div>
+
+  <!-- 04 ADVANCED (Color + Surface) -->
+  <div class="sect">
+    <div class="adv-head" id="advToggle"><span><span class="eyebrow">効果</span><span class="advtitle"><span class="num">04</span> Color &amp; Effects</span></span><span class="chev" id="advChev">▸</span></div>
+    <div id="advBody" style="display:none"></div>
+  </div>
+
+  <!-- 05 EASTER EGGS -->
+  <div class="sect">
+    <div class="eyebrow">隠し</div><div class="sect-h"><span class="num">05</span> Easter eggs</div>
+    <div class="ctrl"><button class="act" id="addEgg" style="width:100%">⊕ Upload image (PNG)</button>
+      <input type="file" id="eggFile" accept="image/*" multiple style="display:none"></div>
+    <div class="maphint">drag an egg on the canvas to place · scale below · they DO export</div>
+    <div class="blist" id="egglist"></div>
+  </div>
+
+  <!-- 06 LIGHT (the scene's one global light) -->
+  <div class="sect">
+    <div class="eyebrow">光</div><div class="sect-h"><span class="num">06</span> Light</div>
+    <div class="subl">Sun — one global light for the whole scene</div>
+    <div class="ctrl"><div class="lr"><label>Sun</label><span class="val" id="v-sun">visible</span></div>
+      <div class="toggle" id="suntog"><button data-v="1" class="on">Visible</button><button data-v="0">Hidden</button></div></div>
+    <div class="ctrl"><button class="act" id="placeSun" style="width:100%">⊕ Place on canvas</button></div>
+    <div class="ctrl"><div class="lr"><label>Size</label><span class="val" id="v-ss">0.55</span></div><input type="range" id="ss" min="0.2" max="1.3" value="0.55" step="0.01"></div>
+    <div class="ctrl"><div class="lr"><label>Light</label><span class="val" id="v-sl">0.50</span></div><input type="range" id="sl" min="0" max="1" value="0.5" step="0.01"><div class="ends"><span>flat</span><span>backlit glow</span></div></div>
+  </div>
+
+  <div class="foot"><b>Engine</b> — OKLab biomes as painted masks · draggable horizon · per-region terrain &amp; elevation · calibrated wash / fine grain / whisper fold.</div>
+</aside>
+<main class="stage">
+  <div class="ar-tabs toggle" id="artog"><button data-ar="1.778" class="on">16:9</button><button data-ar="1.5">3:2</button><button data-ar="2.4">2.4:1</button></div>
+  <div class="frame"><canvas id="cv"></canvas><div class="meta"><span id="m-left">Ki</span><span class="r" id="m-right">seed —</span></div></div>
+</main>
+
+<script>
+/* ===== OKLab ===== */
+function s2l(x){x/=255;return x<=0.04045?x/12.92:((x+0.055)/1.055)**2.4;}
+function rgbToOklch(r,g,b){r=s2l(r);g=s2l(g);b=s2l(b);
+  let l=Math.cbrt(0.4122214708*r+0.5363325363*g+0.0514459929*b),m=Math.cbrt(0.2119034982*r+0.6806995451*g+0.1073969566*b),s=Math.cbrt(0.0883024619*r+0.2817188376*g+0.6299787005*b);
+  let L=0.2104542553*l+0.7936177850*m-0.0040720468*s,A=1.9779984951*l-2.4285922050*m+0.4505937099*s,B=0.0259040371*l+0.7827717662*m-0.8086757660*s;
+  return {L,C:Math.hypot(A,B),H:(Math.atan2(B,A)*180/Math.PI+360)%360};}
+function oklabToRgb(L,a,b){let l=(L+0.3963377774*a+0.2158037573*b)**3,m=(L-0.1055613458*a-0.0638541728*b)**3,s=(L-0.0894841775*a-1.2914855480*b)**3;
+  let r=4.0767416621*l-3.3077115913*m+0.2309699292*s,g=-1.2684380046*l+2.6097574011*m-0.3413193965*s,bl=-0.0041960863*l-0.7034186147*m+1.7076147010*s;
+  const f=x=>{x=Math.max(0,Math.min(1,x));return Math.round((x<=0.0031308?12.92*x:1.055*x**(1/2.4)-0.055)*255);};return [f(r),f(g),f(bl)];}
+const okToLab=ok=>({L:ok.L,a:ok.C*Math.cos(ok.H*Math.PI/180),b:ok.C*Math.sin(ok.H*Math.PI/180)});
+const lerp=(a,b,t)=>a+(b-a)*t, clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const labStr=l=>'rgb('+oklabToRgb(l.L,l.a,l.b).join(',')+')';
+const hex2rgb=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+function smooth(a,b,x){if(a===b)return x<a?0:1;const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);}
+function boxSoft(v,c,half,f){const d=Math.abs(v-c);return d<=half?1:1-smooth(half,half+f,d);}
+const lerpLab=(p,q,t)=>({L:lerp(p.L,q.L,t),a:lerp(p.a,q.a,t),b:lerp(p.b,q.b,t)});
+
+/* Landscape ramps = Phase 1 canon tokens (Brand-World 1/Phase1/ki-brandworld.tokens.json),
+   light -> dark. Print-finish markers + packaging pop-accents are EXCLUDED (digital-real):
+   Hokkaido magenta #92298E (UV/foil marker) and the metallic-ink pops (Satsuma #E91D8F,
+   Tokyo Cola #48A0D9) are not landscape colors. */
+const BIOMES={maple:{label:'Maple Coffee',hex:['#B98448','#8E5320','#633203','#381B00']},
+  hokkaido:{label:'Hokkaido Mint',hex:['#E5F1DC','#8DCAA7','#2A624F','#072538']},
+  yuzu:{label:'Yuzu Mint',hex:['#B7C055','#7C9D3D','#336832','#212A15']},
+  cola:{label:'Tokyo Cola',hex:['#E33D41','#C82033','#5A0D20','#270F14']},
+  satsuma:{label:'Satsuma Citrus',hex:['#FCD10A','#F7932C','#ED722D','#3E1B12']}};
+for(const k in BIOMES)BIOMES[k].labs=BIOMES[k].hex.map(h=>okToLab(rgbToOklch(...hex2rgb(h))));
+const BKEYS=Object.keys(BIOMES);
+function biomeLab(labs,t){const n=labs.length-1,i=Math.min(n-1,Math.floor(t*n)),u=t*n-i;return lerpLab(labs[i],labs[i+1],u);}
+/* Sky = crisp brand cream (#F7F6F1 family), NOT Back_01 sepia. Mutable for presets. */
+const SKY_PRESETS={crisp:{label:'Crisp cream',top:[0xF8,0xF7,0xF4],hor:[0xF5,0xF1,0xEB]},
+  cloud:{label:'Cloud white',top:[0xFB,0xFB,0xF9],hor:[0xF4,0xF4,0xF0]},
+  mist:{label:'Cool mist',top:[0xF4,0xF6,0xF6],hor:[0xEA,0xEF,0xEE]},
+  paper:{label:'Warm paper',top:[0xF7,0xF4,0xEC],hor:[0xF0,0xEA,0xDE]}};
+let SKY_TOP=okToLab(rgbToOklch(...SKY_PRESETS.crisp.top)),SKY_HOR=okToLab(rgbToOklch(...SKY_PRESETS.crisp.hor));
+const SUN_RGB=[0xec,0xd5,0x6b];
+function setSky(k){const p=SKY_PRESETS[k];if(!p)return;SKY_TOP=okToLab(rgbToOklch(...p.top));SKY_HOR=okToLab(rgbToOklch(...p.hor));}
+
+/* ===== region masks (loose guide) ===== */
+const MW=120,MH=68;
+function newMask(){return new Float32Array(MW*MH);}
+function fillBox(mask,cx,cy,hw,hh,soft){for(let j=0;j<MH;j++)for(let i=0;i<MW;i++){const x=i/(MW-1),y=j/(MH-1);mask[j*MW+i]=Math.max(mask[j*MW+i],boxSoft(x,cx,hw,soft)*boxSoft(y,cy,hh,soft));}}
+function clearMask(m){m.fill(0);}
+function paintBrush(m,x,t,rad,strength,erase){for(let j=0;j<MH;j++){const py=j/(MH-1);if(Math.abs(py-t)>rad)continue;for(let i=0;i<MW;i++){const px=i/(MW-1);const d=Math.hypot(px-x,py-t);if(d>rad)continue;const f=smooth(rad,rad*0.25,d)*strength;const idx=j*MW+i;m[idx]=erase?Math.max(0,m[idx]-f):Math.min(1,m[idx]+f);}}}
+function sampleMask(m,x,t){const fx=clamp(x,0,1)*(MW-1),ft=clamp(t,0,1)*(MH-1),x0=Math.floor(fx),y0=Math.floor(ft),x1=Math.min(MW-1,x0+1),y1=Math.min(MH-1,y0+1),dx=fx-x0,dy=ft-y0;
+  return (m[y0*MW+x0]*(1-dx)+m[y0*MW+x1]*dx)*(1-dy)+(m[y1*MW+x0]*(1-dx)+m[y1*MW+x1]*dx)*dy;}
+
+const newRegion=(biome)=>{const m=newMask();return {biome,mask:m,mv:0,amp:0,dens:0,haze:0,edge:0,rise:0,peakW:0,wash:0,grain:0,gran:0,epool:0,crestL:0,feather:0.25,off:{},touched:false,_bm:null};};
+// place a fresh region at a randomized, sensible spot (variety on add / reroll)
+function placeNewRegion(r){const cx=0.2+Math.random()*0.6,cy=0.38+Math.random()*0.3,hw=0.13+Math.random()*0.13,hh=0.3+Math.random()*0.28;clearMask(r.mask);fillBox(r.mask,cx,cy,hw,hh,0.18);}
+// reroll layout: re-place only the flavors the user hasn't hand-painted (touched ones are kept intact)
+function relayoutUntouched(){for(const o of S.regions)if(!o.touched)placeNewRegion(o);}
+function blurMask(src,r){if(r<1)return null;const tmp=new Float32Array(MW*MH),out=new Float32Array(MW*MH),w=2*r+1;
+  for(let j=0;j<MH;j++){let acc=0;for(let i=-r;i<=r;i++)acc+=src[j*MW+clamp(i,0,MW-1)];
+    for(let i=0;i<MW;i++){tmp[j*MW+i]=acc/w;acc+=src[j*MW+clamp(i+r+1,0,MW-1)]-src[j*MW+clamp(i-r,0,MW-1)];}}
+  for(let i=0;i<MW;i++){let acc=0;for(let j=-r;j<=r;j++)acc+=tmp[clamp(j,0,MH-1)*MW+i];
+    for(let j=0;j<MH;j++){out[j*MW+i]=acc/w;acc+=tmp[clamp(j+r+1,0,MH-1)*MW+i]-tmp[clamp(j-r,0,MH-1)*MW+i];}}
+  return out;}
+function rebuildFeather(o){const r=Math.round(o.feather*16);o._bm=r>=1?blurMask(o.mask,r):null;}
+
+/* ===== STATE ===== */
+const HN=9;  // horizon control points
+const S={
+  base:'hokkaido', regions:[],   // green/teal default register (DIRECTION wave-field)
+  g:{layers:9,mv:0.0,amp:0.30,dens:0.16,haze:0.5,edge:0.5,rise:0,peakW:0.62},
+  horizon:new Array(HN).fill(0.26), rug:0.32,   // calmer, broader by default
+  hue:0,sat:1,sun:{on:1,x:0.62,y:0.16,size:0.55,light:0.5},
+  wash:0.5,washS:1,grain:0.42,gran:0.3,epool:0.4,crestL:0.3,seed:2471,
+  // base flavor's own deltas (form + surface) — added on top of the global baseline everywhere the base flavor shows
+  baseSet:{mv:0,amp:0,dens:0,haze:0,edge:0,rise:0,peakW:0,wash:0,grain:0,gran:0,epool:0,crestL:0},
+  eggs:[]   // uploaded easter-egg images: {img, x, y, scale}
+};
+let scope='g';            // 'g' = base/global, or region index
+let tool='draw', brush=0.16;
+// seed one region (Yuzu) on the right as a soft full-height guide -> green↔teal gradiation
+(function(){const r=newRegion('yuzu');fillBox(r.mask,0.76,0.5,0.26,0.55,0.22);S.regions.push(r);})();
+
+function ovWeight(o,x,t){return sampleMask(o._bm||o.mask,x,t);}
+// FORM field: scene baseline + Σ region influence × region delta. A flavor that switches an
+// effect OFF (o.off[key]) suppresses it where painted (scales toward 0 by coverage) instead of adding.
+function field(key,x,t){let v=(S.g[key]||0)+(S.baseSet[key]||0),sup=1;
+  for(const o of S.regions){const w=ovWeight(o,x,t);
+    if(o.off&&o.off[key])sup*=(1-clamp(w,0,1));else v+=w*(o[key]||0);}
+  return v*sup;}
+// SURFACE field (per band): a region's surface delta applies in proportion to how much of the band it
+// covers, so a flavor's surface (grain/wash/crest light/…) follows wherever that flavor is painted.
+// Same OFF-suppression as field().
+function surfCover(o,t){let s=0;for(let k=0;k<7;k++)s+=ovWeight(o,(k+0.5)/7,t);return s/7;}
+function surfField(key,t){let v=(S[key]||0)+(S.baseSet[key]||0),sup=1;
+  for(const o of S.regions){const c=surfCover(o,t);
+    if(o.off&&o.off[key])sup*=(1-clamp(c,0,1));else v+=c*(o[key]||0);}
+  return v*sup;}
+
+/* horizon curve sampler (smooth across control points), skyFrac at x */
+function horizonH(fx){const p=clamp(fx,0,1)*(HN-1),i=Math.floor(p),u=p-i,a=S.horizon[i],b=S.horizon[Math.min(HN-1,i+1)];return lerp(a,b,u*u*(3-2*u));}
+
+/* ===== noise ===== */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function makeNoise(seed,nodes){const r=mulberry32(seed);const a=new Array(nodes);for(let i=0;i<nodes;i++)a[i]=r()*2-1;
+  return x=>{const i=Math.floor(x),f=x-i;const a0=a[((i%nodes)+nodes)%nodes],a1=a[(((i+1)%nodes)+nodes)%nodes];const u=f*f*f*(f*(f*6-15)+10);return a0+(a1-a0)*u;};}
+
+/* Wave-field archetypes (editorial Ki wave-field, not terrain). Default = calm broad swell. */
+const ARCH={swell:{label:'Swell',layers:9,amp:0.30,dens:0.16,mv:0.0,haze:0.5},
+  rolling:{label:'Rolling',layers:11,amp:0.40,dens:0.24,mv:0.08,haze:0.5},
+  drift:{label:'Drift',layers:10,amp:0.26,dens:0.15,mv:-0.12,haze:0.44},
+  tide:{label:'Tide',layers:13,amp:0.24,dens:0.20,mv:-0.18,haze:0.36},
+  crest:{label:'Crest',layers:12,amp:0.48,dens:0.30,mv:0.35,haze:0.46}};
+let arch='swell';
+
+function ridgeYs(W,H,layer,N,seed){
+  const rug=clamp(S.rug,0,1),oct=3+Math.round(rug*4),set=[];
+  for(let o=0;o<oct;o++)set.push(makeNoise(seed*131+layer*977+o*53,6+Math.round(rug*12)));
+  const persist=lerp(0.30,0.66,rug),wl=lerp(0.8,2.7,rug);
+  const detail=makeNoise(seed*333+layer*61,48);
+  const t=N===1?0:layer/(N-1);
+  const hAvg=S.horizon.reduce((s,v)=>s+v,0)/S.horizon.length,devMax=Math.max(0.06,(0.96-hAvg)/1.7);
+  const sr=mulberry32(seed*7+layer*101+999),cands=[],bw=clamp(field('peakW',0.5,t),0,1);
+  for(let q=0;q<3;q++){const fx=sr(),r1=sr(),r2=sr();const m=field('mv',fx,t);
+    if(sr()<Math.abs(m)*0.6&&t>0.18){if(m>0)cands.push({x:fx,w:lerp(0.016,0.15,bw)+r1*(0.016+0.05*bw),h:-H*(0.14+r2*0.22)*m});
+      else cands.push({x:fx,w:0.06+r1*0.07+bw*0.05,h:H*(0.09+r2*0.16)*(-m)});}}
+  const pts=72,ys=new Array(pts+1);
+  for(let i=0;i<=pts;i++){const fx=i/pts;
+    const ampF=clamp(field('amp',fx,t),0.05,1.6),densF=clamp(field('dens',fx,t),0,1.6);
+    const ground=lerp(H*hAvg,H*0.985,t),dev=clamp(horizonH(fx)-hAvg,-devMax,devMax),pw=Math.pow(Math.max(0,1-t),1.4);
+    let base=ground+dev*H*pw;                            // curve bends the distance; foreground stays grounded
+    let bv=0,a=1,nm=0,fr=wl;for(let o=0;o<oct;o++){bv+=set[o](fx*fr+layer*3.1)*a;nm+=a;a*=persist;fr*=1.9;}
+    let y=base+(bv/nm)*(H*(0.03+ampF*0.20)*(0.45+0.7*t));
+    y+=detail(fx*(10+rug*22)+layer)*H*(0.006+densF*0.016);
+    for(const f of cands){const dx=(fx-f.x)/f.w;y+=f.h*Math.exp(-dx*dx*0.5);}
+    y-=field('rise',fx,t)*H*0.42;                        // per-region elevation: lift terrain locally (all depths)
+    ys[i]=y;
+  }
+  return ys;
+}
+function bandPath(ys,W,H){const pts=ys.length-1;let d=`M0,${ys[0].toFixed(1)}`;
+  for(let k=1;k<=pts;k++){const x0=(k-1)/pts*W,x1=k/pts*W,xm=(x0+x1)/2,ym=(ys[k-1]+ys[k])/2;d+=`Q${x0.toFixed(1)},${ys[k-1].toFixed(1)} ${xm.toFixed(1)},${ym.toFixed(1)}`;}
+  return d+`L${W},${ys[pts].toFixed(1)}L${W},${H}L0,${H}Z`;}
+
+function colorLab(x,t,baseL,ovL){
+  let lab=baseL;for(let i=0;i<ovL.length;i++)lab=lerpLab(lab,ovL[i],ovWeight(S.regions[i],x,t));
+  const th=S.hue*Math.PI/180,ca=Math.cos(th),sa=Math.sin(th);
+  let a=(lab.a*ca-lab.b*sa)*S.sat,b=(lab.a*sa+lab.b*ca)*S.sat,L=lab.L;
+  const hz=clamp(field('haze',x,t),0,1)*(1-t)*(1-t);
+  L=lerp(L,SKY_HOR.L,hz);a=lerp(a,SKY_HOR.a,hz*0.85);b=lerp(b,SKY_HOR.b,hz*0.85);
+  return {L,a,b};
+}
+
+/* ===== texture tiles ===== */
+let washTile,grainTile,mottleTile,mottlePat;
+// --- organic value-noise (tiling) for high-fidelity paper texture ---
+function noiseLayer(size,cells,seed){const r=mulberry32(seed),g=new Float32Array(cells*cells);for(let i=0;i<g.length;i++)g[i]=r();
+  return (x,y)=>{const fx=x/size*cells,fy=y/size*cells;const xi=Math.floor(fx),yi=Math.floor(fy),x0=((xi%cells)+cells)%cells,y0=((yi%cells)+cells)%cells,x1=(x0+1)%cells,y1=(y0+1)%cells;
+    let tx=fx-xi,ty=fy-yi;tx=tx*tx*(3-2*tx);ty=ty*ty*(3-2*ty);
+    const a=g[y0*cells+x0],b=g[y0*cells+x1],c=g[y1*cells+x0],d=g[y1*cells+x1];return (a*(1-tx)+b*tx)*(1-ty)+(c*(1-tx)+d*tx)*ty;};}
+function fbm(size,octaves,baseCells,seed){const ls=[];let cells=baseCells;for(let o=0;o<octaves;o++){ls.push({fn:noiseLayer(size,cells,seed+o*317),amp:Math.pow(0.55,o)});cells=Math.min(size,cells*2);}
+  return (x,y)=>{let v=0,n=0;for(const L of ls){v+=L.fn(x,y)*L.amp;n+=L.amp;}return v/n;};}
+function noiseCanvas(size,fn,base,spread){const c=document.createElement('canvas');c.width=c.height=size;const cx=c.getContext('2d'),id=cx.createImageData(size,size);
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++){const v=clamp(base+(fn(x,y)-0.5)*spread,0,255),i=(y*size+x)*4;id.data[i]=id.data[i+1]=id.data[i+2]=v;id.data[i+3]=255;}cx.putImageData(id,0,0);return c;}
+function buildTiles(){
+  // paper grain — FINE high-frequency tooth, MID-GREY centred (128) so it composites with
+  // 'overlay' (luminance perturbed both ways, mean preserved) = crisp noise, NOT a darkening mute.
+  const gfine=fbm(256,5,80,7),gfib=fbm(256,4,150,21);
+  grainTile=noiseCanvas(256,(x,y)=>0.5+(gfine(x,y)-0.5)*0.62+(gfib(x,y)-0.5)*0.4,128,90);
+  // wash — two-octave cloud with real structure so SCALE visibly restructures it (not just opacity)
+  const wf=fbm(256,4,6,55);washTile=noiseCanvas(256,wf,128,128);
+  // mottle — FINER pigment field for granulation + edge pooling (masked by a smooth gradient ⇒ no band)
+  const mf=fbm(256,5,18,91),mg2=fbm(256,4,52,131);
+  mottleTile=noiseCanvas(256,(x,y)=>0.5+(mf(x,y)-0.5)*0.7+(mg2(x,y)-0.5)*0.4,206,92);
+  mottlePat=document.createElement('canvas').getContext('2d').createPattern(mottleTile,'repeat');
+}
+
+/* ===== render ===== */
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');let AR=16/9;
+let LB,LBX;function ensureLB(W,H){if(!LB){LB=document.createElement('canvas');LBX=LB.getContext('2d');}if(LB.width!==W||LB.height!==H){LB.width=W;LB.height=H;}}
+function drawSun(cx,W,H){if(!S.sun.on)return;const x=S.sun.x*W,y=S.sun.y*H,R=H*0.072*S.sun.size;
+  // crisp matte disc — hard rim (flat fill, antialiased edge only), fine paper tooth inside
+  cx.save();cx.beginPath();cx.arc(x,y,R,0,7);cx.closePath();cx.fillStyle=`rgb(${SUN_RGB.join(',')})`;cx.fill();
+  cx.clip();cx.globalCompositeOperation='soft-light';cx.globalAlpha=0.15;cx.drawImage(grainTile,x-R,y-R,R*2,R*2);cx.restore();}
+
+function render(target){
+  const c=target||cv,cx=c.getContext('2d'),W=c.width,H=c.height;cx.clearRect(0,0,W,H);S.regions.forEach(rebuildFeather);
+  const th=S.hue*Math.PI/180,ca=Math.cos(th),sa=Math.sin(th),rot=l=>({L:l.L,a:l.a*ca-l.b*sa,b:l.a*sa+l.b*ca});
+  const sg=cx.createLinearGradient(0,0,0,H*0.66);sg.addColorStop(0,labStr(rot(SKY_TOP)));sg.addColorStop(1,labStr(rot(SKY_HOR)));
+  cx.fillStyle=sg;cx.fillRect(0,0,W,H);drawSun(cx,W,H);
+  const N=S.g.layers,O=S.regions;
+  for(let i=0;i<N;i++){
+    const t=N===1?0:i/(N-1),ys=ridgeYs(W,H,i,N,S.seed),pts=ys.length-1;
+    const baseL=biomeLab(BIOMES[S.base].labs,t),ovL=O.map(o=>biomeLab(BIOMES[o.biome].labs,t));
+    // per-flavor surface for this band (global + base-flavor delta + painted-region deltas)
+    const sWash=Math.max(0,surfField('wash',t)),sGran=Math.max(0,surfField('gran',t)),sEpool=Math.max(0,surfField('epool',t)),sCrestL=Math.max(0,surfField('crestL',t)),sGrain=Math.max(0,surfField('grain',t));
+    const grad=cx.createLinearGradient(0,0,W,0);let midLab;
+    for(let s=0;s<=16;s++){const x=s/16,lab=colorLab(x,t,baseL,ovL);grad.addColorStop(x,labStr(lab));if(s===8)midLab=lab;}
+    const trace=()=>{cx.beginPath();cx.moveTo(0,ys[0]);for(let k=1;k<=pts;k++){const x0=(k-1)/pts*W,x1=k/pts*W,xm=(x0+x1)/2,ym=(ys[k-1]+ys[k])/2;cx.quadraticCurveTo(x0,ys[k-1],xm,ym);}};
+    trace();cx.lineTo(W,ys[pts]);cx.lineTo(W,H);cx.lineTo(0,H);cx.closePath();
+    cx.save();cx.clip();
+    cx.fillStyle=grad;cx.fillRect(0,0,W,H);
+    const top=Math.min(...ys);
+    // soft watercolor wash — large organic low-frequency cloud (soft-light keeps hue)
+    if(sWash>0){cx.globalCompositeOperation='soft-light';cx.globalAlpha=Math.min(0.55,0.5*sWash);
+      const ws=W*1.1*S.washS,hs=ws*(H/W)*1.4,ox=(i*131)%(ws*0.5),oy=(i*71)%(hs*0.5);cx.drawImage(washTile,-ox,top-oy,ws,hs);cx.globalAlpha=1;cx.globalCompositeOperation='source-over';}
+    // granulation — organic pigment settling, masked by a smooth gradient so it gathers in the body
+    // (away from the ridge) and more in the foreground. Multiply. Mask = linear gradient ⇒ no banding.
+    if(sGran>0.01){ensureLB(W,H);LBX.clearRect(0,0,W,H);LBX.globalCompositeOperation='source-over';
+      LBX.save();LBX.translate(-((i*61)%mottleTile.width),-((i*97)%mottleTile.height));LBX.fillStyle=mottlePat;LBX.fillRect(0,0,W+mottleTile.width,H+mottleTile.height);LBX.restore();
+      LBX.globalCompositeOperation='destination-in';const gg=LBX.createLinearGradient(0,top,0,H);
+      gg.addColorStop(0,'rgba(0,0,0,0)');gg.addColorStop(0.45,'rgba(0,0,0,1)');gg.addColorStop(1,'rgba(0,0,0,1)');LBX.fillStyle=gg;LBX.fillRect(0,0,W,H);
+      LBX.globalCompositeOperation='source-over';
+      cx.save();cx.globalCompositeOperation='multiply';cx.globalAlpha=Math.min(0.34,sGran*(0.22+0.36*t));cx.drawImage(LB,0,0);cx.globalAlpha=1;cx.restore();}
+    const e=clamp((field('edge',0.25,t)+field('edge',0.5,t)+field('edge',0.75,t))/3,0,1.2);
+    // crisp paper-edge line — always follows the ridge exactly, sharp (the cut-paper layer detail).
+    // Dominant at low 'edge', eases back as the bloom grows.
+    {const lc=oklabToRgb(Math.max(0,midLab.L-0.19),midLab.a,midLab.b);
+     cx.save();trace();cx.strokeStyle=`rgba(${lc[0]},${lc[1]},${lc[2]},${clamp(0.46-0.28*e,0.10,0.46).toFixed(3)})`;
+     cx.lineWidth=Math.max(1,H*0.0016);cx.lineJoin=cx.lineCap='round';cx.stroke();cx.restore();}
+    // ridge-following bloom — crest-darker shade that HUGS the wave (not one horizontal line).
+    // Built as stacked, offset copies of the crest path with exp-decaying alpha → smooth, no banding,
+    // follows the contour per-column. (Replaces the old top-anchored full-width gradient.)
+    const reach=H*(0.04+0.5*e);
+    if(e>0.02){const bc=oklabToRgb(Math.max(0,midLab.L-0.16),midLab.a,midLab.b);
+      // SMOOTH crest-darker shade: one tiny vertical gradient strip (dark→transparent, hardware-
+      // interpolated ⇒ cannot step) stamped at each column's exact crest height. Follows the wave,
+      // no strokes, no stripes, no horizontal seam.
+      const rh=Math.max(2,Math.ceil(reach)),strip=document.createElement('canvas');strip.width=1;strip.height=rh;
+      const sx=strip.getContext('2d'),lg=sx.createLinearGradient(0,0,0,rh);
+      lg.addColorStop(0,`rgba(${bc[0]},${bc[1]},${bc[2]},${(0.10+0.26*e).toFixed(3)})`);
+      lg.addColorStop(1,`rgba(${bc[0]},${bc[1]},${bc[2]},0)`);sx.fillStyle=lg;sx.fillRect(0,0,1,rh);
+      for(let x=0;x<W;x+=2){const fx=x/W*pts,i0=Math.floor(fx),f=fx-i0,cy=ys[i0]+(ys[Math.min(pts,i0+1)]-ys[i0])*f;
+        cx.drawImage(strip,x,cy,2,rh);}}
+    // crest light — soft misty CATCH-LIGHT along the top of each ridge (lighter toward the sky),
+    // its own control, same smooth per-column gradient method (no banding). Distinct from edge bloom.
+    if(sCrestL>0.01){const lc=oklabToRgb(Math.min(1,midLab.L+0.16),midLab.a*0.85,midLab.b*0.85);
+      const lr=Math.max(2,Math.ceil(H*(0.03+0.10*sCrestL))),ls=document.createElement('canvas');ls.width=1;ls.height=lr;
+      const lx=ls.getContext('2d'),lgr=lx.createLinearGradient(0,0,0,lr);
+      lgr.addColorStop(0,`rgba(${lc[0]},${lc[1]},${lc[2]},${(0.42*sCrestL).toFixed(3)})`);
+      lgr.addColorStop(1,`rgba(${lc[0]},${lc[1]},${lc[2]},0)`);lx.fillStyle=lgr;lx.fillRect(0,0,1,lr);
+      for(let x=0;x<W;x+=2){const fx=x/W*pts,i0=Math.floor(fx),f=fx-i0,cy=ys[i0]+(ys[Math.min(pts,i0+1)]-ys[i0])*f;
+        cx.drawImage(ls,x,cy,2,lr);}}
+    // edge pooling — textured pigment burn living INSIDE the bloom: organic mottle masked by the same
+    // bloom gradient, so the paper tooth intensifies in the shadow and fades with it. Multiply, no banding.
+    if(sEpool>0.01&&e>0.02){ensureLB(W,H);LBX.clearRect(0,0,W,H);LBX.globalCompositeOperation='source-over';
+      LBX.save();LBX.translate(-((i*53)%mottleTile.width),-((i*89)%mottleTile.height));LBX.fillStyle=mottlePat;LBX.fillRect(0,0,W+mottleTile.width,H+mottleTile.height);LBX.restore();
+      LBX.globalCompositeOperation='destination-in';const eg=LBX.createLinearGradient(0,top,0,top+reach);
+      eg.addColorStop(0,'rgba(0,0,0,1)');eg.addColorStop(1,'rgba(0,0,0,0)');LBX.fillStyle=eg;LBX.fillRect(0,top,W,reach);
+      LBX.globalCompositeOperation='source-over';
+      cx.save();cx.globalCompositeOperation='multiply';cx.globalAlpha=Math.min(0.6,sEpool*(0.4+0.4*e));cx.drawImage(LB,0,0);cx.globalAlpha=1;cx.restore();}
+    // fine paper grain — organic fractal tooth, native scale
+    if(sGrain>0){cx.globalCompositeOperation='soft-light';cx.globalAlpha=Math.min(0.5,0.5*sGrain);
+      const gx0=(i*53)%grainTile.width,gy0=(i*97)%grainTile.height;
+      for(let gx=-gx0;gx<W;gx+=grainTile.width)for(let gy=-gy0;gy<H;gy+=grainTile.height)cx.drawImage(grainTile,gx,gy);
+      cx.globalAlpha=1;cx.globalCompositeOperation='source-over';}
+    cx.restore();
+  }
+  // sun light wash — diffuse backlight: brighten toward the sun (3D light logic), soft-light, on-brand
+  if(S.sun.on&&S.sun.light>0){const sx=S.sun.x*W,sy=S.sun.y*H,amt=S.sun.light,lg=cx.createRadialGradient(sx,sy,0,sx,sy,W*0.9);
+    lg.addColorStop(0,`rgba(255,242,205,${(0.18*amt).toFixed(3)})`);lg.addColorStop(0.45,`rgba(255,240,208,${(0.08*amt).toFixed(3)})`);lg.addColorStop(1,'rgba(255,240,208,0)');
+    cx.globalCompositeOperation='soft-light';cx.fillStyle=lg;cx.fillRect(0,0,W,H);cx.globalCompositeOperation='source-over';}
+  const vg=cx.createRadialGradient(W/2,H*0.46,H*0.3,W/2,H*0.5,W*0.8);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(20,14,8,0.09)');cx.fillStyle=vg;cx.fillRect(0,0,W,H);
+  drawEggs(cx,W,H);   // uploaded easter-egg images — part of the scene, included in export
+}
+/* ===== easter eggs (uploaded images, placed/dragged, exported) ===== */
+function drawEggs(cx,W,H){for(const g of S.eggs){const im=g.img;if(!im||!im.width)continue;
+  const dw=g.scale*W,dh=dw*im.height/im.width;cx.drawImage(im,g.x*W-dw/2,g.y*H-dh/2,dw,dh);}}
+function eggBox(g,W,H){const dw=g.scale*W,dh=dw*g.img.height/g.img.width;return {x:g.x*W-dw/2,y:g.y*H-dh/2,w:dw,h:dh};}
+
+/* ===== SVG ===== */
+function buildSVG(){S.regions.forEach(rebuildFeather);
+  const W=1920,H=Math.round(W/AR),N=S.g.layers,O=S.regions;
+  const th=S.hue*Math.PI/180,ca=Math.cos(th),sa=Math.sin(th),rot=l=>({L:l.L,a:l.a*ca-l.b*sa,b:l.a*sa+l.b*ca});
+  let defs=`<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${labStr(rot(SKY_TOP))}"/><stop offset="0.66" stop-color="${labStr(rot(SKY_HOR))}"/><stop offset="1" stop-color="${labStr(SKY_HOR)}"/></linearGradient>`,bands='';
+  for(let i=0;i<N;i++){const t=N===1?0:i/(N-1),ys=ridgeYs(W,H,i,N,S.seed),baseL=biomeLab(BIOMES[S.base].labs,t),ovL=O.map(o=>biomeLab(BIOMES[o.biome].labs,t));
+    let stops='';for(let s=0;s<=16;s++){const x=s/16;stops+=`<stop offset="${x.toFixed(3)}" stop-color="${labStr(colorLab(x,t,baseL,ovL))}"/>`;}
+    defs+=`<linearGradient id="b${i}" x1="0" y1="0" x2="1" y2="0">${stops}</linearGradient>`;bands+=`<path d="${bandPath(ys,W,H)}" fill="url(#b${i})"/>`;}
+  let sun='';if(S.sun.on){const x=(S.sun.x*W).toFixed(1),y=(S.sun.y*H).toFixed(1),R=(H*0.075*S.sun.size).toFixed(1);
+    defs+=`<radialGradient id="sun"><stop offset="0" stop-color="rgb(${SUN_RGB.join(',')})"/><stop offset="0.88" stop-color="rgb(${SUN_RGB.join(',')})"/><stop offset="1" stop-color="rgb(${SUN_RGB.join(',')})" stop-opacity="0"/></radialGradient>`;sun=`<circle cx="${x}" cy="${y}" r="${R}" fill="url(#sun)"/>`;}
+  const grain=`<filter id="tooth"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.5 0"/></filter>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><defs>${defs}${grain}</defs><rect width="${W}" height="${H}" fill="url(#sky)"/>${sun}<g>${bands}</g><rect width="${W}" height="${H}" filter="url(#tooth)" opacity="${(0.05*S.grain).toFixed(3)}"/></svg>`;
+}
+
+/* ===== composition map (paintable color preview) ===== */
+const cmap=document.getElementById('compmap'),cmx=cmap.getContext('2d');
+const cbuf=document.createElement('canvas');cbuf.width=MW;cbuf.height=MH;const cbx=cbuf.getContext('2d');
+function drawMap(){S.regions.forEach(rebuildFeather);
+  const r=cmap.parentElement.getBoundingClientRect(),W=Math.round(r.width),H=Math.round(W/2.4);cmap.width=W;cmap.height=H;
+  const id=cbx.createImageData(MW,MH),O=S.regions;
+  for(let j=0;j<MH;j++){const t=j/(MH-1),baseL=biomeLab(BIOMES[S.base].labs,t),ovL=O.map(o=>biomeLab(BIOMES[o.biome].labs,t));
+    for(let i=0;i<MW;i++){const x=i/(MW-1),lab=colorLab(x,t,baseL,ovL),c=oklabToRgb(lab.L,lab.a,lab.b),idx=(j*MW+i)*4;id.data[idx]=c[0];id.data[idx+1]=c[1];id.data[idx+2]=c[2];id.data[idx+3]=255;}}
+  cbx.putImageData(id,0,0);cmx.imageSmoothingEnabled=true;cmx.drawImage(cbuf,0,0,W,H);
+  // selected region outline (mask 0.5 contour, faint)
+  if(typeof scope==='number'&&S.regions[scope]){cmx.strokeStyle='rgba(255,255,255,.6)';cmx.lineWidth=1.5;const m=S.regions[scope].mask;
+    cmx.beginPath();for(let j=0;j<MH;j++)for(let i=0;i<MW;i++){if(m[j*MW+i]>0.45&&(i===0||m[j*MW+i-1]<=0.45)){cmx.moveTo(i/(MW-1)*W,j/(MH-1)*H);cmx.lineTo(i/(MW-1)*W+2,j/(MH-1)*H);}}cmx.stroke();}
+  cmx.fillStyle='rgba(0,0,0,.3)';cmx.font='600 8px Schibsted Grotesk';cmx.fillText('BACK',5,11);cmx.fillText('FRONT',5,H-5);
+  if(typeof scope==='number'&&S.regions[scope])cmx.fillText('PAINTING: '+BIOMES[S.regions[scope].biome].label.toUpperCase(),W-160,11);
+}
+let painting=false;
+function mapPaint(e){if(typeof scope!=='number'||!S.regions[scope])return;const r=cmap.getBoundingClientRect();const x=clamp((e.clientX-r.left)/r.width,0,1),t=clamp((e.clientY-r.top)/r.height,0,1);
+  S.regions[scope].touched=true;paintBrush(S.regions[scope].mask,x,t,brush,0.5,tool==='erase');drawMap();render();}
+cmap.addEventListener('pointerdown',e=>{if(typeof scope!=='number'||!S.regions[scope])return;painting=true;cmap.setPointerCapture(e.pointerId);mapPaint(e);});
+cmap.addEventListener('pointermove',e=>{if(painting)mapPaint(e);});
+cmap.addEventListener('pointerup',()=>painting=false);
+
+/* ===== horizon editor ===== */
+const hzn=document.getElementById('hzn'),hx=hzn.getContext('2d');
+function drawHzn(){const r=hzn.parentElement.getBoundingClientRect(),W=Math.round(r.width),H=Math.round(W/3.4);hzn.width=W;hzn.height=H;
+  // sky
+  const sg=hx.createLinearGradient(0,0,0,H);sg.addColorStop(0,labStr(SKY_TOP));sg.addColorStop(1,labStr(SKY_HOR));hx.fillStyle=sg;hx.fillRect(0,0,W,H);
+  // land silhouette from horizon curve
+  hx.beginPath();hx.moveTo(0,horizonH(0)*H);for(let i=0;i<=60;i++){const x=i/60;hx.lineTo(x*W,horizonH(x)*H);}hx.lineTo(W,H);hx.lineTo(0,H);hx.closePath();
+  const lab=biomeLab(BIOMES[S.base].labs,0.35);hx.fillStyle=labStr(lab);hx.fill();
+  // control points
+  for(let i=0;i<HN;i++){const x=i/(HN-1)*W,y=S.horizon[i]*H;hx.fillStyle='#0a0908';hx.beginPath();hx.arc(x,y,4,0,7);hx.fill();hx.fillStyle='#fff';hx.beginPath();hx.arc(x,y,1.6,0,7);hx.fill();}
+}
+let hdrag=-1;
+hzn.addEventListener('pointerdown',e=>{const r=hzn.getBoundingClientRect();const mx=(e.clientX-r.left)/r.width;hdrag=Math.round(mx*(HN-1));hzn.setPointerCapture(e.pointerId);hznSet(e);});
+hzn.addEventListener('pointermove',e=>{if(hdrag>=0)hznSet(e);});
+hzn.addEventListener('pointerup',()=>hdrag=-1);
+function hznSet(e){const r=hzn.getBoundingClientRect();S.horizon[hdrag]=clamp((e.clientY-r.top)/r.height,0.03,0.85);drawHzn();render();}
+
+/* ===== UI ===== */
+function sizeCanvas(){const r=cv.parentElement.getBoundingClientRect();cv.width=Math.round(r.width);cv.height=Math.round(r.width/AR);render();}
+function meta(){document.getElementById('m-left').textContent='Ki · '+[S.base,...S.regions.map(o=>o.biome)].map(k=>BIOMES[k].label.split(' ')[0]).join(' / ');document.getElementById('m-right').textContent='seed '+String(S.seed).padStart(6,'0');}
+const sw=k=>BIOMES[k].hex.map(h=>`<span style="background:${h}"></span>`).join('');
+
+function buildArch(){const w=document.getElementById('archs');w.innerHTML='';Object.keys(ARCH).forEach(k=>{const b=document.createElement('button');b.textContent=ARCH[k].label;if(k===arch)b.className='on';
+  b.onclick=()=>{arch=k;const A=ARCH[k];S.g.layers=A.layers;S.g.amp=A.amp;S.g.dens=A.dens;S.g.mv=A.mv;S.g.haze=A.haze;document.querySelectorAll('#archs button').forEach(x=>x.classList.toggle('on',x===b));if(scope==='g')buildTerrain();render();drawMap();};w.appendChild(b);});}
+let pickerEl=null;
+function closePicker(){if(pickerEl){pickerEl.remove();pickerEl=null;document.removeEventListener('pointerdown',outsidePicker,true);}}
+function outsidePicker(e){if(pickerEl&&!pickerEl.contains(e.target))closePicker();}
+function openBiomePicker(anchor,current,cb){closePicker();
+  pickerEl=document.createElement('div');pickerEl.className='bpick';
+  pickerEl.innerHTML=BKEYS.map(k=>`<div class="bp-row${k===current?' cur':''}" data-k="${k}"><div class="sw">${sw(k)}</div><span class="nm">${BIOMES[k].label}</span>${k===current?'<span class="ck">✓</span>':''}</div>`).join('');
+  document.body.appendChild(pickerEl);
+  const r=anchor.getBoundingClientRect(),pr=pickerEl.getBoundingClientRect();
+  let top=r.bottom+5,left=Math.min(r.left,innerWidth-pr.width-8);
+  if(top+pr.height>innerHeight-8)top=Math.max(8,r.top-pr.height-5);
+  pickerEl.style.top=top+'px';pickerEl.style.left=Math.max(8,left)+'px';
+  pickerEl.querySelectorAll('.bp-row').forEach(row=>row.onclick=()=>{const k=row.dataset.k;closePicker();cb(k);});
+  setTimeout(()=>document.addEventListener('pointerdown',outsidePicker,true),0);
+}
+// scope ∈ 'g' (the SCENE foundation = base flavor) | region index. Switching rebuilds every scoped panel.
+function setScope(s){scope=s;buildBlist();buildTerrain();buildAdvanced();drawMap();updateFeatherRow();updateMapHint();updateKeyLegend();}
+const dotHTML=k=>BIOMES[k].hex.map(h=>`<i style="background:${h}"></i>`).join('');
+// FLAVOR TAB BAR — first tab IS the base flavor (= the Scene foundation), then painted flavors, then +.
+function buildBlist(){const wrap=document.getElementById('flavortabs');if(!wrap)return;wrap.innerHTML='';
+  const mkTab=(label,sel,opt={})=>{const b=document.createElement('button');b.className='ftab'+(sel?' on':'')+(opt.cls?' '+opt.cls:'');
+    b.innerHTML=(opt.tag?`<span class="scenetag">${opt.tag}</span>`:'')+(opt.dot?`<span class="dot" title="Change flavor">${opt.dot}</span>`:'')+`<span class="lab">${label}</span>`+(opt.x?'<span class="x" title="Remove flavor">×</span>':'');return b;};
+  // SCENE — base flavor fills everything; click selects the scene, click its swatch to swap the base flavor.
+  const bt=mkTab(BIOMES[S.base].label.split(' ')[0],scope==='g',{dot:dotHTML(S.base),cls:'scene',tag:'Scene'});
+  bt.title='The Scene — the base flavor fills everything; its form & effects are the baseline';
+  bt.onclick=e=>{const d=e.target.closest('.dot');if(d){openBiomePicker(d,S.base,k=>{S.base=k;buildBlist();buildAdvanced();drawMap();render();meta();});return;}setScope('g');};
+  wrap.appendChild(bt);
+  // Painted flavors (layered on top of the Scene)
+  S.regions.forEach((o,i)=>{const t=mkTab(BIOMES[o.biome].label.split(' ')[0],scope===i,{dot:dotHTML(o.biome),x:true});
+    t.onclick=e=>{const x=e.target.closest('.x');if(x){S.regions.splice(i,1);if(scope===i)scope='g';else if(typeof scope==='number'&&scope>i)scope--;setScope(scope);render();meta();return;}
+      const d=e.target.closest('.dot');if(d){openBiomePicker(d,o.biome,k=>{o.biome=k;buildBlist();buildAdvanced();drawMap();render();meta();});return;}
+      setScope(i);};
+    wrap.appendChild(t);});
+  // + add a paintable flavor
+  if(S.regions.length<3){const a=mkTab('+',false,{cls:'add'});a.title='Add a flavor to paint into the scene';
+    a.onclick=()=>openBiomePicker(a,null,k=>{const r=newRegion(k);placeNewRegion(r);S.regions.push(r);setScope(S.regions.length-1);render();meta();});wrap.appendChild(a);}
+  const hint=document.getElementById('ftabhint');
+  if(hint)hint.textContent=scope==='g'
+    ? 'Scene — the base flavor fills everything. Tune its form & effects below; these are the baseline.'
+    : 'Painted flavor — paint where it lives on the map, then push its form & effects above or below the Scene.';
+  const ar=document.getElementById('addRegion');if(ar)ar.style.display='none';
+}
+const _addRegionBtn=document.getElementById('addRegion');
+if(_addRegionBtn)_addRegionBtn.onclick=e=>{openBiomePicker(e.currentTarget,null,k=>{const r=newRegion(k);fillBox(r.mask,0.5,0.5,0.18,0.4,0.18);S.regions.push(r);setScope(S.regions.length-1);render();meta();});};
+
+const GLOBAL_CTRLS=[['layers','Bands',5,18,1,1],['mv','Crest ↔ Trough',-1,1,0.01,1,['◀ troughs','calm','crests ▶']],
+  ['peakW','Wave breadth',0,1,0.01,0,['narrow','broad']],
+  ['amp','Wave height',0.12,1,0.01,0],['dens','Detail',0,1,0.01,0,['broad','fine']],['haze','Atmosphere',0,0.85,0.01,0,['opaque','distant']]];
+// per-flavor FORM deltas (applied to base flavor everywhere, or a painted region where it lives)
+const FLAVOR_FORM_CTRLS=[['rise','Lift',-0.4,0.7,0.01,1,['◀ sink','·','rise ▶']],['mv','Crest ↔ Trough',-1,1,0.01,1,['◀ troughs','·','crests ▶']],
+  ['amp','Wave height Δ',-0.5,0.5,0.01,1],['peakW','Wave breadth Δ',-0.6,0.6,0.01,1,['◀ narrower','·','broader ▶']],
+  ['dens','Detail Δ',-0.6,0.6,0.01,1,['◀ broader','·','finer ▶']],['haze','Atmosphere Δ',-0.5,0.5,0.01,1]];
+function flavorObj(){return typeof scope==='number'?S.regions[scope]:null;}
+function flavorKey(){return typeof scope==='number'&&S.regions[scope]?S.regions[scope].biome:null;}
+function ctrlRow(body,c,obj){const[k,l,mn,mx,st,bip,ends]=c;const d=document.createElement('div');d.className='ctrl';
+  const e=ends?`<div class="ends">${ends.map(x=>`<span>${x}</span>`).join('')}</div>`:'';
+  const fmt=v=>k==='layers'?v:((bip&&v>0?'+':'')+(+v).toFixed(2));
+  d.innerHTML=`<div class="lr"><label>${l}</label><span class="val">${fmt(obj[k])}</span></div><input type="range"${bip?' class="bip"':''} min="${mn}" max="${mx}" step="${st}" value="${obj[k]}">${e}`;
+  const inp=d.querySelector('input'),val=d.querySelector('.val');
+  inp.addEventListener('input',()=>{obj[k]=st===1?parseInt(inp.value):parseFloat(inp.value);val.textContent=fmt(obj[k]);render();meta();});body.appendChild(d);}
+function buildTerrain(){const body=document.getElementById('terrainBody');body.innerHTML='';
+  if(scope==='g'){
+    const h=document.createElement('div');h.className='edithead';
+    h.innerHTML=`<span class="t">Scene form · <b>${BIOMES[S.base].label}</b> <span style="color:var(--ink-3);font-weight:500">base flavor</span></span><div class="sw pick" title="Change base flavor">${sw(S.base)}</div><button>Reset</button>`;body.appendChild(h);
+    h.querySelector('.sw').onclick=ev=>{ev.stopPropagation();openBiomePicker(ev.currentTarget,S.base,nk=>{S.base=nk;buildBlist();buildTerrain();buildAdvanced();drawMap();render();meta();});};
+    h.querySelector('button').onclick=()=>{const A=ARCH[arch]||ARCH.swell;Object.assign(S.g,{layers:A.layers,mv:A.mv,amp:A.amp,dens:A.dens,haze:A.haze,peakW:0.62});buildTerrain();render();meta();};
+    const n=document.createElement('div');n.className='note';n.textContent='Scene form — the base flavor fills everything. These are the baseline waves; pick a painted flavor tab to push its form above or below them.';body.appendChild(n);
+    GLOBAL_CTRLS.forEach(c=>ctrlRow(body,c,S.g));return;}
+  const obj=flavorObj();if(!obj){scope='g';return buildTerrain();}
+  const k=flavorKey();const h=document.createElement('div');h.className='edithead';
+  h.innerHTML=`<span class="t">Form · <b>${BIOMES[k].label}</b> <span style="color:var(--ink-3);font-weight:500">Δ scene</span></span><div class="sw pick" title="Change flavor">${sw(k)}</div><button>Reset</button>`;body.appendChild(h);
+  h.querySelector('.sw').onclick=ev=>{ev.stopPropagation();openBiomePicker(ev.currentTarget,k,nk=>{S.regions[scope].biome=nk;buildBlist();buildTerrain();buildAdvanced();drawMap();render();meta();});};
+  h.querySelector('button').onclick=()=>{['rise','mv','amp','peakW','dens','haze'].forEach(kk=>obj[kk]=0);buildTerrain();render();meta();};
+  FLAVOR_FORM_CTRLS.forEach(c=>ctrlRow(body,c,obj));
+}
+/* ===== Advanced (Color & Surface) — scope-aware: Global globals, or per-flavor Δ ===== */
+function subl(body,txt,grp){const s=document.createElement('div');s.className='subl'+(grp?' grp':'');s.textContent=txt;body.appendChild(s);}
+function advRow(body,label,obj,key,mn,mx,st,ends,bip,fmt){const d=document.createElement('div');d.className='ctrl';
+  const e=ends?`<div class="ends">${ends.map(x=>`<span>${x}</span>`).join('')}</div>`:'';
+  const f=fmt||(v=>((bip&&v>0?'+':'')+(+v).toFixed(2)));
+  d.innerHTML=`<div class="lr"><label>${label}</label><span class="val">${f(obj[key])}</span></div><input type="range"${bip?' class="bip"':''} min="${mn}" max="${mx}" step="${st}" value="${obj[key]}">${e}`;
+  const inp=d.querySelector('input'),val=d.querySelector('.val');
+  inp.addEventListener('input',()=>{obj[key]=parseFloat(inp.value);val.textContent=f(obj[key]);render();meta();});body.appendChild(d);}
+/* one EFFECT row for a painted flavor: enable toggle (off = suppress where painted) + signed Δ + scene ref */
+function effectRow(body,label,obj,key,mn,mx,ends,sceneVal,sceneFmt){
+  const isOff=!!(obj.off&&obj.off[key]);
+  const d=document.createElement('div');d.className='efx'+(isOff?' off':'');
+  const e=ends?`<div class="ends">${ends.map(x=>`<span>${x}</span>`).join('')}</div>`:'';
+  const fmt=v=>((v>0?'+':'')+(+v).toFixed(2));
+  const sref=sceneFmt?sceneFmt(sceneVal):(+sceneVal).toFixed(2);
+  d.innerHTML=`<div class="top"><span class="efxtog${isOff?'':' on'}" title="Switch this effect on / off for this flavor">${isOff?'off':'on'}</span><label>${label}</label><span class="val">${isOff?'—':fmt(obj[key])}</span></div>`+
+    `<input type="range" class="bip" min="${mn}" max="${mx}" step="0.01" value="${obj[key]}"${isOff?' disabled':''}>${e}`+
+    `<div class="ref">scene baseline <b>${sref}</b>${isOff?' · <span style="color:var(--cola)">suppressed here</span>':''}</div>`;
+  const inp=d.querySelector('input'),val=d.querySelector('.val'),tog=d.querySelector('.efxtog');
+  inp.addEventListener('input',()=>{obj[key]=parseFloat(inp.value);val.textContent=fmt(obj[key]);render();meta();});
+  tog.onclick=()=>{if(!obj.off)obj.off={};obj.off[key]=!obj.off[key];buildAdvanced();render();meta();};
+  body.appendChild(d);
+}
+function buildAdvanced(){const body=document.getElementById('advBody');if(!body)return;body.innerHTML='';
+  if(scope==='g'){
+    subl(body,'Color');advRow(body,'Saturation',S,'sat',0.85,1.12,0.005,['muted','vivid'],false,v=>v.toFixed(2)+'×');
+    const n=document.createElement('div');n.className='note';n.textContent='Biome hues are fixed to the brand palette. Saturation is a gentle trim only.';body.appendChild(n);
+    const hd=document.createElement('div');hd.className='efxhdr';hd.innerHTML='Effects <span class="efxstep">composited in this order ↓</span>';body.appendChild(hd);
+    advRow(body,'① Wash',S,'wash',0,1,0.01,['clean','watercolor']);advRow(body,'· Wash scale',S,'washS',0.4,2.6,0.01,['tight mottle','broad cloud'],false,v=>v.toFixed(2));
+    advRow(body,'② Granulation',S,'gran',0,1,0.01,['even','settled pigment']);
+    advRow(body,'③ Edge',S.g,'edge',0,1.1,0.01,['crisp line','crest shade']);
+    advRow(body,'④ Crest light',S,'crestL',0,1,0.01,['none','misty catch-light']);
+    advRow(body,'⑤ Edge pooling',S,'epool',0,1,0.01,['clean','pooled tooth']);
+    advRow(body,'⑥ Paper grain',S,'grain',0,1,0.01,['smooth','toothy']);
+    return;}
+  const obj=flavorObj();if(!obj)return;const k=flavorKey();
+  const h=document.createElement('div');h.className='edithead';h.innerHTML=`<span class="t">Effects · <b>${BIOMES[k].label}</b> <span style="color:var(--ink-3);font-weight:500">Δ scene</span></span><button>Reset</button>`;body.appendChild(h);
+  h.querySelector('button').onclick=()=>{['wash','grain','gran','crestL','edge','epool'].forEach(kk=>obj[kk]=0);obj.off={};buildAdvanced();render();};
+  const n=document.createElement('div');n.className='note';n.textContent='Switch an effect OFF to suppress it wherever this flavor is painted, or nudge it ± from the Scene. On + 0 = inherit the Scene.';body.appendChild(n);
+  const hd=document.createElement('div');hd.className='efxhdr';hd.innerHTML='Effects <span class="efxstep">render order ↓</span>';body.appendChild(hd);
+  effectRow(body,'① Wash',obj,'wash',-1,1,['◀ less','·','more ▶'],S.wash);
+  effectRow(body,'② Granulation',obj,'gran',-1,1,['◀ less','·','more ▶'],S.gran);
+  effectRow(body,'③ Edge',obj,'edge',-0.5,0.8,['◀ crisp','·','shade ▶'],S.g.edge);
+  effectRow(body,'④ Crest light',obj,'crestL',-1,1,['◀ less','·','more ▶'],S.crestL);
+  effectRow(body,'⑤ Edge pooling',obj,'epool',-1,1,['◀ clean','·','pooled ▶'],S.epool);
+  effectRow(body,'⑥ Paper grain',obj,'grain',-1,1,['◀ smoother','·','toothier ▶'],S.grain);
+}
+
+/* paint tools — keyboard-first (no button chrome); the legend shows live state and is also clickable */
+function setTool(t){tool=t;updateKeyLegend();}
+function setBrush(v){brush=clamp(v,0.04,0.4);updateKeyLegend();}
+function clearCurrent(){if(typeof scope==='number'&&S.regions[scope]){clearMask(S.regions[scope].mask);S.regions[scope].touched=true;drawMap();render();}}
+function brushStep(){return brush<=0.11?'1':brush<=0.22?'2':'3';}
+function updateKeyLegend(){const el=document.getElementById('keylegend');if(!el)return;const sz=brushStep();
+  el.innerHTML=
+    `<span class="kc${tool==='draw'?' act':''}" data-act="draw"><kbd>B</kbd> brush</span>`+
+    `<span class="kc${tool==='erase'?' act':''}" data-act="erase"><kbd>E</kbd> erase</span>`+
+    `<span class="kc"><kbd data-sz="1" class="${sz==='1'?'act':''}">1</kbd><kbd data-sz="2" class="${sz==='2'?'act':''}">2</kbd><kbd data-sz="3" class="${sz==='3'?'act':''}">3</kbd> size</span>`+
+    `<span class="kc" data-act="clear"><kbd>C</kbd> clear</span>`;
+  el.querySelectorAll('[data-act]').forEach(s=>s.onclick=()=>{const a=s.dataset.act;a==='clear'?clearCurrent():setTool(a);});
+  el.querySelectorAll('[data-sz]').forEach(k=>k.onclick=()=>setBrush(k.dataset.sz==='1'?0.08:k.dataset.sz==='2'?0.16:0.30));
+  el.style.opacity=(typeof scope==='number'&&S.regions[scope])?'1':'0.4';  // dim when no flavor is armed to paint
+}
+function updateMapHint(){const h=document.getElementById('maphint');if(!h)return;
+  h.innerHTML=(typeof scope==='number'&&S.regions[scope])
+    ? 'painting <b style="color:var(--gold)">'+BIOMES[S.regions[scope].biome].label+'</b> &nbsp;·&nbsp; back ▲ &nbsp; front ▼'
+    : 'back ▲ &nbsp;·&nbsp; front ▼ &nbsp;·&nbsp; select a flavor tab to paint where it lives';}
+// keyboard: B = brush · E = erase · 1/2/3 = size · C = clear. Ignored while typing in a field.
+window.addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const tag=(e.target&&e.target.tagName)||'';if(/^(INPUT|TEXTAREA|SELECT)$/.test(tag))return;
+  const k=e.key.toLowerCase();
+  if(k==='b')setTool('draw');else if(k==='e')setTool('erase');
+  else if(k==='1')setBrush(0.08);else if(k==='2')setBrush(0.16);else if(k==='3')setBrush(0.30);
+  else if(k==='c')clearCurrent();
+  else return;
+  e.preventDefault();});
+
+/* horizon controls */
+document.getElementById('rug').addEventListener('input',e=>{S.rug=parseFloat(e.target.value);document.getElementById('v-rug').textContent=S.rug.toFixed(2);render();});
+document.getElementById('hznReset').onclick=()=>{S.horizon.fill(0.26);drawHzn();render();};
+
+document.getElementById('advToggle').onclick=()=>{const b=document.getElementById('advBody'),h=document.getElementById('advToggle');const open=b.style.display==='none';b.style.display=open?'block':'none';h.classList.toggle('open',open);};
+function bindG(id,key,obj,fmt){const el=document.getElementById(id),lab=document.getElementById('v-'+id);if(!el)return;el.addEventListener('input',()=>{obj[key]=parseFloat(el.value);if(lab)lab.textContent=fmt?fmt(obj[key]):obj[key];render();});}
+// Color & Surface controls are now generated per-scope by buildAdvanced(); sun stays static markup.
+bindG('ss','size',S.sun,v=>v.toFixed(2));bindG('sl','light',S.sun,v=>v.toFixed(2));
+const featherInp=document.getElementById('feather');
+featherInp.addEventListener('input',()=>{if(typeof scope!=='number'||!S.regions[scope])return;S.regions[scope].feather=parseFloat(featherInp.value);document.getElementById('v-feather').textContent=S.regions[scope].feather.toFixed(2);rebuildFeather(S.regions[scope]);drawMap();render();});
+function updateFeatherRow(){const row=document.getElementById('featherRow');if(!row)return;if(typeof scope!=='number'||!S.regions[scope]){row.style.display='none';}else{row.style.display='block';featherInp.value=S.regions[scope].feather;document.getElementById('v-feather').textContent=S.regions[scope].feather.toFixed(2);}}
+document.getElementById('suntog').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.sun.on=+b.dataset.v;document.getElementById('v-sun').textContent=S.sun.on?'visible':'hidden';document.querySelectorAll('#suntog button').forEach(x=>x.classList.toggle('on',x===b));render();});
+const placeBtn=document.getElementById('placeSun');let sunArm=false;
+placeBtn.onclick=()=>{sunArm=!sunArm;placeBtn.classList.toggle('armed',sunArm);placeBtn.textContent=sunArm?'⊕ Click the canvas…':'⊕ Place on canvas';cv.classList.toggle('sunarm',sunArm);};
+cv.addEventListener('click',e=>{if(!sunArm)return;const r=cv.getBoundingClientRect();S.sun.x=clamp((e.clientX-r.left)/r.width,0,1);S.sun.y=clamp((e.clientY-r.top)/r.height,0,1);sunArm=false;placeBtn.classList.remove('armed');placeBtn.textContent='⊕ Place on canvas';cv.classList.remove('sunarm');render();});
+document.getElementById('artog').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;AR=parseFloat(b.dataset.ar);document.querySelectorAll('#artog button').forEach(x=>x.classList.toggle('on',x===b));sizeCanvas();meta();});
+const seedEl=document.getElementById('seed');seedEl.addEventListener('input',()=>{S.seed=parseInt(seedEl.value)||0;render();meta();});
+document.getElementById('reroll').onclick=()=>{S.seed=Math.floor(Math.random()*999999);seedEl.value=S.seed;relayoutUntouched();drawMap();render();meta();};
+document.getElementById('exPng').onclick=()=>{const o=document.createElement('canvas');o.width=cv.width*2;o.height=cv.height*2;render(o);o.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='ki_'+S.base+'_'+String(S.seed).padStart(6,'0')+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);},'image/png');};
+document.getElementById('exSvg').onclick=()=>{const bl=new Blob([buildSVG()],{type:'image/svg+xml'});const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='ki_'+S.base+'_'+String(S.seed).padStart(6,'0')+'_base.svg';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
+
+/* sky presets */
+function buildSky(){const w=document.getElementById('skyPills');w.innerHTML='';Object.keys(SKY_PRESETS).forEach(k=>{const b=document.createElement('button');b.textContent=SKY_PRESETS[k].label;if(k==='crisp')b.className='on';b.onclick=()=>{setSky(k);document.querySelectorAll('#skyPills button').forEach(x=>x.classList.toggle('on',x===b));render();};w.appendChild(b);});}
+
+/* ===== easter eggs: upload, list, scale, drag-to-place ===== */
+function buildEggList(){const w=document.getElementById('egglist');w.innerHTML='';
+  S.eggs.forEach((g,i)=>{const row=document.createElement('div');row.className='brow';
+    row.innerHTML=`<span class="bname" style="flex:1">Egg ${i+1}</span>`+
+      `<input type="range" class="sm" min="0.04" max="0.8" step="0.01" value="${g.scale}" style="width:90px">`+
+      `<span class="rm" title="Remove">×</span>`;
+    row.querySelector('input').addEventListener('input',e=>{g.scale=parseFloat(e.target.value);render();});
+    row.querySelector('.rm').onclick=()=>{S.eggs.splice(i,1);buildEggList();render();};
+    w.appendChild(row);});}
+function addEggFromFile(file){const fr=new FileReader();fr.onload=()=>{const img=new Image();
+  img.onload=()=>{S.eggs.push({img,x:0.5,y:0.5,scale:0.22});buildEggList();render();};img.src=fr.result;};fr.readAsDataURL(file);}
+document.getElementById('addEgg').onclick=()=>document.getElementById('eggFile').click();
+document.getElementById('eggFile').addEventListener('change',e=>{[...e.target.files].forEach(addEggFromFile);e.target.value='';});
+// drag eggs on the canvas (topmost hit wins); does not fire while sun-arming
+let dragEgg=null,dragOff={x:0,y:0};
+cv.addEventListener('pointerdown',e=>{if(sunArm)return;const r=cv.getBoundingClientRect();
+  const px=(e.clientX-r.left)/r.width*cv.width,py=(e.clientY-r.top)/r.height*cv.height;
+  for(let i=S.eggs.length-1;i>=0;i--){const g=S.eggs[i];if(!g.img||!g.img.width)continue;const b=eggBox(g,cv.width,cv.height);
+    if(px>=b.x&&px<=b.x+b.w&&py>=b.y&&py<=b.y+b.h){dragEgg=g;dragOff.x=px-(g.x*cv.width);dragOff.y=py-(g.y*cv.height);cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing';e.preventDefault();return;}}});
+cv.addEventListener('pointermove',e=>{if(!dragEgg)return;const r=cv.getBoundingClientRect();
+  const px=(e.clientX-r.left)/r.width*cv.width,py=(e.clientY-r.top)/r.height*cv.height;
+  dragEgg.x=clamp((px-dragOff.x)/cv.width,0,1);dragEgg.y=clamp((py-dragOff.y)/cv.height,0,1);render();});
+cv.addEventListener('pointerup',e=>{if(dragEgg){dragEgg=null;cv.style.cursor='';try{cv.releasePointerCapture(e.pointerId);}catch(_){}}});
+
+buildTiles();buildSky();buildArch();buildBlist();buildTerrain();buildAdvanced();updateFeatherRow();updateMapHint();updateKeyLegend();
+window.addEventListener('resize',()=>{sizeCanvas();drawMap();drawHzn();});
+sizeCanvas();drawMap();drawHzn();meta();
+</script>
+</body>
+</html>
