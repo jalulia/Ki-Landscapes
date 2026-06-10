@@ -14,10 +14,11 @@
   .kimark{width:30px;height:30px;display:block}
   .kimark path{fill:var(--ink)}
   .mark .t{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase}.mark .t span{color:var(--gold)}
-  .bar{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:10;display:flex;align-items:center;gap:14px;
+  button,a{touch-action:manipulation}
+  .bar{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:10;display:flex;align-items:center;gap:14px;
     background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--hair);padding:9px 13px;max-width:calc(100vw - 32px);flex-wrap:wrap;justify-content:center}
   .grp{display:flex;align-items:center;gap:6px}.grp+.grp{padding-left:14px;border-left:1px solid var(--hair)}
-  .bar.look{bottom:74px;gap:10px}
+  .bar.look{bottom:calc(74px + env(safe-area-inset-bottom));gap:10px}
   .lbl{font-size:8px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-3);font-weight:700;margin-right:2px}
   .pill{background:transparent;border:1px solid var(--hair);color:var(--ink-2);font-family:inherit;font-size:10px;font-weight:600;letter-spacing:.04em;padding:6px 9px;cursor:pointer;transition:.13s;white-space:nowrap}
   .pill:hover{border-color:var(--ink-3)}.pill.on{background:var(--ink);color:#fff;border-color:var(--ink)}
@@ -33,11 +34,17 @@
   .play{background:var(--ink);color:#fff;border:none;width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:13px;display:flex;align-items:center;justify-content:center;transition:.13s;padding-left:1px}
   .play:hover{background:var(--gold)}
   #file{display:none}
-  .toast{position:fixed;top:22px;right:24px;z-index:10;background:var(--panel);backdrop-filter:blur(14px);border:1px solid var(--hair);padding:8px 12px;font-size:10px;letter-spacing:.04em;color:var(--ink-2);opacity:0;transition:opacity .4s;pointer-events:none;max-width:240px;line-height:1.5}
+  .toast{position:fixed;top:96px;right:24px;z-index:10;background:var(--panel);backdrop-filter:blur(14px);border:1px solid var(--hair);padding:8px 12px;font-size:10px;letter-spacing:.04em;color:var(--ink-2);opacity:0;transition:opacity .4s;pointer-events:none;max-width:240px;line-height:1.5}
   .toast.show{opacity:1}.toast b{color:var(--ink)}
   .lv{position:fixed;bottom:24px;left:24px;z-index:10;display:flex;gap:3px;align-items:flex-end;height:18px;mix-blend-mode:multiply;opacity:.5}
   .lv i{width:3px;background:var(--ink);height:2px;display:block;transition:height .06s linear}
-  @media (max-width:720px){.lv,.mark .t{display:none}}
+  /* persistent now-playing overlay — stays visible at every width */
+  .trk{position:fixed;top:22px;right:24px;z-index:10;background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--hair);padding:8px 13px;text-align:right;line-height:1.45;pointer-events:none;max-width:min(260px,calc(100vw - 90px))}
+  .trk .np{display:block;font-size:7.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:1px}
+  .trk b{display:block;font-size:11px;font-weight:800;letter-spacing:.02em}
+  .trk i{display:block;font-style:normal;font-size:10px;color:var(--ink-2)}
+  @media (max-width:720px){.lv,.mark .t{display:none}.bar.look{bottom:calc(158px + env(safe-area-inset-bottom))}}
+  @media (max-width:560px){.bar{gap:10px}.grp+.grp{padding-left:10px}input[type=range]{width:64px}.trk{padding:7px 10px}.trk b{font-size:10px}.trk i{font-size:9px}}
 </style>
 </head>
 <body>
@@ -46,6 +53,7 @@
 <div class="mark"><svg class="kimark" viewBox="0 0 65.73 63" xmlns="http://www.w3.org/2000/svg"><path d="M64.22,0H1.51C.68,0,0,.75,0,1.68v59.65c0,.93.68,1.68,1.51,1.68h62.71c.83,0,1.51-.75,1.51-1.68V1.68c0-.93-.68-1.68-1.51-1.68ZM48.06,8.73c.72-.69,1.5-1.72,1.77-2.71.05-.23-.19-.47-.17-.73.07-.46.81-.16,1.04-.07.33.2.79.49.76.88,0,.15-.3.36-.11.46.94.14,2.01,0,2.88-.37.33-.17.75-.27,1.07-.06l.03.03c.36.31.24.8-.14,1.05-.38.31-.87.19-1.31.09-1.09-.16-2.29.13-3.37.34-.28.17-.46.45-.69.67-.58.53-1.24,1.01-2,1.2-.79.07-.02-.6.23-.78ZM54.67,9.21c-.3.04-.61-.04-.92-.01-.75.05-1.35.21-2.11.35-.29.08-.64.08-.8.37-.06.09-.16.14-.27.11-.6-.2-1.09-1.15-.57-1.63.21-.07.46.13.66.16.9.1,1.85-.02,2.7-.29.6-.45.78-.14,1.26.27l.04.03c.25.19.57.57.02.65ZM47.43,10.88c1.18-.02,2.39-.13,3.59-.33,1.24-.24,2.46-.58,3.67-.96.79-.39,1.1-.44,1.79.22l.04.04c.53.54.3.97-.12,1.46-.33.48-.29,1.06-.36,1.64-.04.4-.1.81-.06,1.22.11,1.16,1.25,2.53,2.39,2.89.34.09.77.11,1.03-.16.25-.23.23-.65.39-.93.39-.56.66.14.7.62.37,1.83.5,2.77-1.75,2.28-1.43-.41-2.47-1.44-3.19-2.65-.88-1.24-1.06-2.77-.78-4.24.09-.76.17-1.36-.7-1.23-1.8.18-3.6.59-5.37,1.01-.5.13-1.06.23-1.52-.08-.56-.39-.35-.81.27-.78ZM49.61,13.96c-.31-.26-.64-.5-.94-.77-.31-.27-.41-.68.01-.67.7.08,1.6.67,2.26,1,.55.19.73-.59.92-.95.13-.3-.04-.57-.21-.8-.22-.3.05-.53.37-.54.69-.04,1.65.28,1.72,1.03-.01.26-.21.48-.37.66-.34.42-.82.94-.86,1.47v.03c.41.55,1.42,1.01,1.46,1.79.15.5-.16,1.1-.73,1.08-.86-.05-1.2-1.27-1.86-1.58-.16-.02-.31.09-.44.19-.45.35-.95.68-1.44.96-.63.33-1.55.83-2.33.91-.23,0-.2-.09-.05-.21.97-.77,2.03-1.52,2.93-2.37.1-.1.21-.23.24-.37.08-.32-.38-.6-.69-.86ZM41.89,57.96h-12.97c-.12,0-.23-.06-.29-.15l-9.07-12.32c-.21-.28-.65-.13-.65.21v11.6c0,.36-.29.65-.65.65H5.69c-.36,0-.65-.29-.65-.65v-27.34c0-.36.29-.65.65-.65h12.56c.36,0,.65.29.65.65v9.55c0,.33.41.49.63.23l8.82-10.31c.07-.08.17-.13.28-.13h12.98c.3,0,.47.34.3.58l-9.24,12.9c-.24.34-.25.8,0,1.14l9.52,13.45c.17.24,0,.58-.3.58ZM60.69,57.31c0,.36-.29.65-.65.65h-12.56c-.36,0-.65-.29-.65-.65v-27.34c0-.36.29-.65.65-.65h12.56c.36,0,.65.29.65.65v27.34Z"/></svg><span class="t">Soundscape<span> ·</span></span></div>
 <div class="lv" id="lv"></div>
 <div class="toast" id="toast"></div>
+<div class="trk"><span class="np">Now Playing</span><b>Masayoshi Takanaka</b><i>“Oh! Tengo Suerte”</i></div>
 <div class="bar">
   <button class="play" id="play" title="Play / pause">▶</button>
   <div class="grp"><span class="lbl">World</span><div class="fl" id="flavors"></div><button class="pill" id="cycle">Auto</button></div>
@@ -384,7 +392,8 @@ document.getElementById('snap').onclick=()=>{cv.toBlob(b=>{const a=document.crea
 let toastT;function toast(html){const el=document.getElementById('toast');el.innerHTML=html;el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),2600);}
 const lvEl=document.getElementById('lv');for(let i=0;i<4;i++)lvEl.appendChild(document.createElement('i'));const lvBars=lvEl.querySelectorAll('i');
 /* ---- live look controls ---- */
-document.getElementById('lookBtn').onclick=e=>{const lb=document.getElementById('lookbar');const on=lb.style.display==='none';lb.style.display=on?'flex':'none';e.target.classList.toggle('on',on);};
+document.getElementById('lookBtn').onclick=e=>{const lb=document.getElementById('lookbar');const on=lb.style.display==='none';lb.style.display=on?'flex':'none';e.target.classList.toggle('on',on);
+  if(on){const mb=document.querySelector('.bar:not(.look)').getBoundingClientRect();lb.style.bottom=(innerHeight-mb.top+8)+'px';}};
 function bindLook(id,fn){const el=document.getElementById(id);if(el)el.oninput=ev=>fn(parseFloat(ev.target.value));}
 bindLook('haze',v=>ST.g.haze=v);
 bindLook('crest',v=>ST.crest=v);
@@ -414,7 +423,7 @@ function boot(){playTrack();removeEventListener('pointerdown',boot);}
 addEventListener('pointerdown',boot);
 setPlayIcon();
 if(ST.reduced)toast('<b>Reduced motion.</b> A calm, still view.');
-else toast('気 Soundscape · tap to play — Takanaka, “Oh! Tengo Suerte”');
+else toast('気 Soundscape · tap anywhere to play');
 requestAnimationFrame(frame);
 </script>
 </body>
