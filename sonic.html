@@ -18,7 +18,6 @@
   .bar{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:10;display:flex;align-items:center;gap:14px;
     background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--hair);padding:9px 13px;max-width:calc(100vw - 32px);flex-wrap:wrap;justify-content:center}
   .grp{display:flex;align-items:center;gap:6px}.grp+.grp{padding-left:14px;border-left:1px solid var(--hair)}
-  .bar.look{bottom:calc(74px + env(safe-area-inset-bottom));gap:10px}
   .lbl{font-size:8px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-3);font-weight:700;margin-right:2px}
   .pill{background:transparent;border:1px solid var(--hair);color:var(--ink-2);font-family:inherit;font-size:10px;font-weight:600;letter-spacing:.04em;padding:6px 9px;cursor:pointer;transition:.13s;white-space:nowrap}
   .pill:hover{border-color:var(--ink-3)}.pill.on{background:var(--ink);color:#fff;border-color:var(--ink)}
@@ -43,7 +42,7 @@
   .trk .np{display:block;font-size:7.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:1px}
   .trk b{display:block;font-size:11px;font-weight:800;letter-spacing:.02em}
   .trk i{display:block;font-style:normal;font-size:10px;color:var(--ink-2)}
-  @media (max-width:720px){.lv,.mark .t{display:none}.bar.look{bottom:calc(158px + env(safe-area-inset-bottom))}}
+  @media (max-width:720px){.lv,.mark .t{display:none}}
   @media (max-width:560px){.bar{gap:10px}.grp+.grp{padding-left:10px}input[type=range]{width:64px}.trk{padding:7px 10px}.trk b{font-size:10px}.trk i{font-size:9px}}
 </style>
 </head>
@@ -59,16 +58,7 @@
   <div class="grp"><span class="lbl">World</span><div class="fl" id="flavors"></div><button class="pill" id="cycle">Auto</button></div>
   <div class="grp"><span class="lbl">Vol</span><input type="range" id="vol" min="0" max="1" step="0.01" value="0.85"></div>
   <div class="grp"><span class="lbl">React</span><input type="range" id="react" min="0" max="1" step="0.01" value="0.5"></div>
-  <div class="grp"><button class="pill" id="lookBtn" title="Art-direction controls">Look</button><button class="icon" id="snap" title="Freeze + export PNG">⤓</button><button class="icon" id="full" title="Fullscreen">⛶</button></div>
-</div>
-<div class="bar look" id="lookbar" style="display:none">
-  <div class="grp"><span class="lbl">Atmos</span><input type="range" id="haze" min="0" max="0.85" step="0.01" value="0.5"></div>
-  <div class="grp"><span class="lbl">Mist</span><input type="range" id="crest" min="0" max="1" step="0.01" value="0.34"></div>
-  <div class="grp"><span class="lbl">Variety</span><input type="range" id="varc" min="0" max="1" step="0.01" value="0.8"></div>
-  <div class="grp"><span class="lbl">Rugged</span><input type="range" id="rug" min="0" max="1" step="0.01" value="0.52"></div>
-  <div class="grp"><span class="lbl">Wash</span><input type="range" id="washc" min="0" max="1" step="0.01" value="0.5"></div>
-  <div class="grp"><span class="lbl">Grain</span><input type="range" id="grainc" min="0" max="1" step="0.01" value="0.42"></div>
-  <div class="grp"><span class="lbl">Pool</span><input type="range" id="poolc" min="0" max="1" step="0.01" value="0.30"></div>
+  <div class="grp"><button class="icon" id="snap" title="Freeze + export PNG">⤓</button><button class="icon" id="full" title="Fullscreen">⛶</button></div>
 </div>
 
 <script>
@@ -258,11 +248,11 @@ addEventListener('resize',resize);resize();
 function mixLabs(cur,tgt,f){return f>=1?tgt:cur.map((l,i)=>lerpLab(l,tgt[i],f));}
 function compLabs(){return ST.compP.map((ramp,j)=>mixLabs(ramp,ST.compT[j],ST.fade));}
 
-function drawSun(W,H,sig){const x=ST.sunPos.x*W,y=ST.sunPos.y*H,R=H*0.07*ST.sunPos.size*(1+0.03*sig.rms);
-  const g=ctx.createRadialGradient(x,y,R*0.6,x,y,R);const c=`rgb(${SUN_RGB.join(',')})`;
-  g.addColorStop(0,c);g.addColorStop(0.94,c);g.addColorStop(1,`rgba(${SUN_RGB.join(',')},0)`);      // crisp edge (solid to 94%)
+function drawSun(W,H,sig){const x=ST.sunPos.x*W,y=ST.sunPos.y*H,R=H*0.078*ST.sunPos.size*(1+0.03*sig.rms);
+  const g=ctx.createRadialGradient(x,y,0,x,y,R);const c=a=>`rgba(${SUN_RGB.join(',')},${a})`;
+  g.addColorStop(0,c(1));g.addColorStop(0.55,c(1));g.addColorStop(0.7,c(0.88));g.addColorStop(0.82,c(0.58));g.addColorStop(0.92,c(0.24));g.addColorStop(1,c(0));   // soft gradation — eased falloff, no hard rim, no halo
   ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,R,0,7);ctx.fill();
-  ctx.save();ctx.beginPath();ctx.arc(x,y,R*0.99,0,7);ctx.clip();                                     // fine grain inside the disc
+  ctx.save();ctx.beginPath();ctx.arc(x,y,R*0.72,0,7);ctx.clip();                                     // fine grain inside the solid core
   ctx.globalCompositeOperation='soft-light';ctx.globalAlpha=0.3;ctx.drawImage(grainTile,x-R,y-R,R*2,R*2);ctx.restore();
   ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';}
 
@@ -392,8 +382,6 @@ document.getElementById('snap').onclick=()=>{cv.toBlob(b=>{const a=document.crea
 let toastT;function toast(html){const el=document.getElementById('toast');el.innerHTML=html;el.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove('show'),2600);}
 const lvEl=document.getElementById('lv');for(let i=0;i<4;i++)lvEl.appendChild(document.createElement('i'));const lvBars=lvEl.querySelectorAll('i');
 /* ---- live look controls ---- */
-document.getElementById('lookBtn').onclick=e=>{const lb=document.getElementById('lookbar');const on=lb.style.display==='none';lb.style.display=on?'flex':'none';e.target.classList.toggle('on',on);
-  if(on){const mb=document.querySelector('.bar:not(.look)').getBoundingClientRect();lb.style.bottom=(innerHeight-mb.top+8)+'px';}};
 function bindLook(id,fn){const el=document.getElementById(id);if(el)el.oninput=ev=>fn(parseFloat(ev.target.value));}
 bindLook('haze',v=>ST.g.haze=v);
 bindLook('crest',v=>ST.crest=v);
